@@ -1,0 +1,205 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <link rel="stylesheet" href="styles.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>MoodboardBlog</title>
+  
+</head>
+ 
+<body>
+    
+<header>
+    <div class="wrapper">
+        <nav></nav>
+    </div>
+    <div class="hero-image">
+        <div class="hero-text">
+            <h1>WHERE AESTHETICS BEGINS</h1>
+            <h3>Create, explore, and collect moodboards that capture your vibe</h3>
+            <a href="#hero-tabs" class="start">START</a>
+        </div>
+    </div>
+</header>
+    
+<section class="hero-tabs first-slide" id="hero-tabs">
+	<div id="stage">
+  		<h1 class="text">DISCOVER YOUR VISUAL WORLD</h1>
+		<h3 class="text">Explore Aesthetics & Colorful Inspirations</h3>
+		<button id="replay">↺ Replay</button>
+	</div>
+    <div class="container" id="navbar">
+        <a class="hero-tab" href="#Home">Introduction</a>
+        <a class="hero-tab" href="#Gallery">Gallery</a>
+        <a class="hero-tab" href="#Moodboards">Moodboards</a>
+        <a class="hero-tab" href="#Other">Design Principles</a>
+        <span class="et-hero-tab-slider"></span>
+    </div>
+</section>
+
+<main class="main">
+    <section class="slide" id="Home">
+        <h1>Introduction</h1>
+        <h3>What is mood-boards?</h3>
+		<a href="info.html#home" class="explore-btn">Explore</a>
+    </section>
+    <section class="slide" id="Gallery">
+        <h1>Gallery</h1>
+        <h3>Trending categories</h3>
+		<a href="gallery.html#gallery" class="explore-btn">Explore</a>
+    </section>
+    <section class="slide" id="Moodboards">
+        <h1>Moodboards</h1>
+        <h3>Create and organize your own visual collections</h3>
+		<a href="mboard.html#moodboards" class="explore-btn">Explore</a>
+    </section>
+    <section class="slide" id="Other">
+        <h1>Design Principles</h1>
+        <h3>Color/Balance/Compostion</h3>
+		<a href="other.html#other" class="explore-btn">Explore</a>
+    </section>
+</main>
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+<script>
+    class StickyNavigation {
+	    constructor() {
+		    this.currentId = null;
+		    this.currentTab = null;
+		    this.tabContainerHeight = 70;
+            let self = this;
+
+		    $('.hero-tab').click(function(event) {
+			    self.onTabClick(event, $(this));
+		    });
+
+		    $(window).scroll(() => {
+			    this.onScroll();
+		    });
+
+		    $(window).resize(() => {
+			    this.onResize();
+		    });
+	    }
+
+	    onTabClick(event, element) {
+		    event.preventDefault();
+		    let scrollTop = $(element.attr('href')).offset().top - this.tabContainerHeight + 1;
+
+		    $('html, body').animate({
+			    scrollTop: scrollTop
+		    }, 600);
+	    }
+
+	    onScroll() {
+		    this.checkTabContainerPosition();
+		    this.findCurrentTabSelector();
+	    }
+
+	    onResize() {
+		    if (this.currentId) {
+			    this.setSliderCss();
+		    }
+	    }
+
+	    checkTabContainerPosition() {
+
+		    let offset =
+			    $('.hero-tabs').offset().top +
+			    $('.hero-tabs').height() -
+			    this.tabContainerHeight;
+
+		    if ($(window).scrollTop() > offset) {
+			    $('.container').addClass('container-top');
+		    } else {
+			    $('.container').removeClass('container-top');
+		    }
+	    }
+
+	    findCurrentTabSelector() {
+		    let newCurrentId;
+		    let newCurrentTab;
+		    let self = this;
+
+		    $('.hero-tab').each(function() {
+			    let id = $(this).attr('href');
+			    let offsetTop = $(id).offset().top - self.tabContainerHeight;
+			    let offsetBottom =
+				    $(id).offset().top +
+				    $(id).height() -
+				    self.tabContainerHeight;
+
+			    if (
+				    $(window).scrollTop() > offsetTop &&
+				    $(window).scrollTop() < offsetBottom
+			    ) {
+				    newCurrentId = id;
+				    newCurrentTab = $(this);
+			    }
+		    });
+
+		    if (this.currentId != newCurrentId || this.currentId === null) {
+			    this.currentId = newCurrentId;
+			    this.currentTab = newCurrentTab;
+			    this.setSliderCss();
+		    }
+	    }
+
+	    setSliderCss() {
+            let width = 0;
+		    let left = 0;
+
+		    if (this.currentTab) {
+			    width = this.currentTab.css('width');
+			    left = this.currentTab.offset().left;
+		    }
+
+		    $('.hero-tab-slider').css('width', width);
+            $('.hero-tab-slider').css('left', left);
+        }
+    }
+    new StickyNavigation();
+
+	const TEXT  = document.querySelector('.text')
+	const BTN   = document.getElementById('replay')
+
+	function split(el) {
+  		const raw = el.textContent
+  		el.textContent = ''
+  		return raw.split('').map(ch => {
+    		const s = document.createElement('span')
+    		s.className = 'char'
+    		s.textContent = ch
+    		el.appendChild(s)
+    		return s
+  		})
+	}
+
+	function keyframes(name, css) {
+		if (document.getElementById('kf-' + name)) return
+		const style = document.createElement('style')
+		style.id = 'kf-' + name
+		style.textContent = `@keyframes ${name} { ${css} }`
+		document.head.appendChild(style)
+	}
+
+	function run(fn) {
+		fn()
+		BTN.onclick = fn
+	}
+
+	function typewriter() {
+		const chars = split(TEXT)
+		chars.forEach(ch => { ch.style.opacity = '0' })
+		chars.forEach((ch, i) => {
+			setTimeout(() => {
+    			ch.style.transition = 'none'
+    			ch.style.opacity = '1'
+			}, i * 80)
+		})
+	}
+
+	run(typewriter)
+</script>    
+</body>
+</html>
